@@ -34,8 +34,11 @@ Contents:
 Site provisioning options, their Rovo and Teamwork Graph availability, and lifetimes are compared
 in [`atlassian-setup-testing-integration-cost.md` §3.2](./atlassian-setup-testing-integration-cost.md).
 
-**Installation (sharing) link:** `TODO(setup)` — not yet generated. See
-[Sharing the app with a judge](#sharing-the-app-with-a-judge).
+**Installation (sharing) link:** [Install Intent Drift Guard](https://developer.atlassian.com/console/install/06837cf2-62b4-42f7-bd4e-2fc1474a8c0b?signature=AYABeLcutOB2mbY3tgs3pMEB%2BNUAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB2YKVmKwjG%2BFGpQxjcz6mVgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDAzeP9pzST5r7mm%2FRgIBEIA7l1WgmN%2FoOgtV%2BLOYt7aAVippcrcRPO23rYMQddyI3fOLi%2Fv4dQZAaVi0wSVHiytxOzhfcAUDwUMahXYAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgH1iZg5t7qtk7ILwF3nZCz2AAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMa9RduWvOxY%2BKJEifAgEQgDviaZhYicx2TXfI6%2FY%2FObM9a6QqW4NGK6RzOcU704nXwiIIlWRSwIgcA%2F444iMbDBi4L5%2FXfM3wDfuSbAAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAbZ8zGERrBG8fAELUwd1s0EAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAy0OsxFSI4IL2qEzjUCARCAOwsqHNO81HLAJU9kCCXoTiIWyLj56PybTj5%2FhP9v77nVg2jHtmpAcUsCHDYlCh%2FygKOVUiwdYtMOu4tiAgAAAAAMAAAQAAAAAAAAAAAAAAAAACjJF8mniU0fknBTdU%2BE%2F2j%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJ8OPkblcV0BEGLV0thX%2BwV5rGQPzwKlWr%2B96KLXgLTazicXAIS1bMXOz%2Byh8NLVklfm%2BQJjPZ60kesJx0TkMJ4WT8%3D&product=jira&product=confluence) — the production
+deployment, shared for Jira and Confluence. Source repository:
+<https://github.com/rachitGupta-ai/intent-drift-Atlassian-guard>. See
+[Sharing the app with a judge](#sharing-the-app-with-a-judge) for what is and is not verified about
+the link.
 
 ## 2. Register, deploy, install
 
@@ -384,25 +387,85 @@ The scripted six-scenario demo is in [`walkthrough.md`](./walkthrough.md).
 
 ## Sharing the app with a judge
 
-1. `forge deploy -e production`, then `forge install -e production --site <site>` once (a first install; later scope changes use `--upgrade`).
+### What has been done
+
+Recorded by the maintainer after the production deploy. The documentation tests do **not** check
+these facts against the developer console; they check only that the link below is well formed.
+
+| Item | Value |
+|---|---|
+| Source repository | <https://github.com/rachitGupta-ai/intent-drift-Atlassian-guard> |
+| Forge app id | `06837cf2-62b4-42f7-bd4e-2fc1474a8c0b` (the UUID part of `app.id` in `manifest.yml`) |
+| Deployment | Production, version 2.0.0, *Runs on Atlassian* eligible |
+| Distribution status | Sharing (anyone), for Jira and Confluence |
+| Legal pages | [`legal/PRIVACY.md`](./legal/PRIVACY.md) and [`legal/TERMS.md`](./legal/TERMS.md), published on the repository's `main` branch |
+
+The judge install link is public and meant to be shared. It is long and carries percent-escapes, so
+copy all of it, including both `product=` parameters:
+
+```text
+https://developer.atlassian.com/console/install/06837cf2-62b4-42f7-bd4e-2fc1474a8c0b?signature=AYABeLcutOB2mbY3tgs3pMEB%2BNUAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB2YKVmKwjG%2BFGpQxjcz6mVgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDAzeP9pzST5r7mm%2FRgIBEIA7l1WgmN%2FoOgtV%2BLOYt7aAVippcrcRPO23rYMQddyI3fOLi%2Fv4dQZAaVi0wSVHiytxOzhfcAUDwUMahXYAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgH1iZg5t7qtk7ILwF3nZCz2AAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMa9RduWvOxY%2BKJEifAgEQgDviaZhYicx2TXfI6%2FY%2FObM9a6QqW4NGK6RzOcU704nXwiIIlWRSwIgcA%2F444iMbDBi4L5%2FXfM3wDfuSbAAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAbZ8zGERrBG8fAELUwd1s0EAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAy0OsxFSI4IL2qEzjUCARCAOwsqHNO81HLAJU9kCCXoTiIWyLj56PybTj5%2FhP9v77nVg2jHtmpAcUsCHDYlCh%2FygKOVUiwdYtMOu4tiAgAAAAAMAAAQAAAAAAAAAAAAAAAAACjJF8mniU0fknBTdU%2BE%2F2j%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJ8OPkblcV0BEGLV0thX%2BwV5rGQPzwKlWr%2B96KLXgLTazicXAIS1bMXOz%2Byh8NLVklfm%2BQJjPZ60kesJx0TkMJ4WT8%3D&product=jira&product=confluence
+```
+
+It points at `developer.atlassian.com/console/install/<app id>` with `product=jira` and
+`product=confluence`, so one link installs the app on both products.
+
+### What a judge needs
+
+- A site that has **both Jira and Confluence**. Cross-product reads only work when the app is
+  installed in both (§2.3).
+- A **site admin** to install, and an **org admin** for the `read:graph:*` scopes (§1).
+- Rovo on the site for the Rovo agent and the MCP tools. The panel, dashboard, and admin page work
+  without it (§5.1).
+- Enabling the MCP tools is a separate admin step, ideally before Confluence is connected (§5.2).
+
+Step-by-step testing instructions, written for a judge, are in
+[`submission/devpost.md`](./submission/devpost.md#testing-instructions-for-judges).
+
+### What is not verified
+
+- Nothing in this repository shows that the link was opened and used by an account other than the
+  maintainer's. Do not read the link's presence as a tested install path.
+- [`verification/mcp-preflight.md`](./verification/mcp-preflight.md) and
+  [`verification/cost-check.md`](./verification/cost-check.md) remain unfilled templates. The
+  repository holds no recorded results of the MCP pre-flight check, the cost check, or the
+  demo-site smoke test.
+- A development install on a separate demo site was used to record the demo video. Judges use the
+  production link above, not that site.
+
+### Regenerating the link
+
+1. `forge deploy -e production`, then `forge install -e production --site <site>` once (a first
+   install; later scope changes use `--upgrade`).
 2. Developer console → the app → **Distribution → Distribution controls → Edit → Sharing**. Pick
    *sharing*, not "within organization", which a judge cannot reach. Copy the per-product install
    link.
 3. Keep the manifest free of a `licensing` entry; it disables that link.
 4. The installer must be a site admin, and an **org** admin for the `read:graph:*` scopes. Say so
    in the submission notes.
-5. Paste the resulting link into this section and the repository [`README.md`](../README.md).
+5. Paste the resulting link into this section, the [Judge quick start](../README.md#judge-quick-start)
+   in `README.md`, and [`submission/devpost.md`](./submission/devpost.md). `test/installDocs.test.ts`
+   checks that the link in `README.md` and in this file has the same shape (host, the app id from
+   `manifest.yml`, both `product=` parameters) and is identical in both. It does not compare the
+   signature, so a regenerated link passes as long as it is updated everywhere.
 
 ## Deploy checklist — outstanding
 
-Two manifest items are open and one is done. The open ones are marked with a matching `TODO`
-comment in `manifest.yml`. They are listed here as actions, not as resolved facts.
+The production deploy and the sharing link are done (see
+[Sharing the app with a judge](#sharing-the-app-with-a-judge)). Two manifest items are still open,
+one is done, and one manual setup step is needed on every site that runs the approval scenes. The
+open manifest items are marked with a matching `TODO` comment in `manifest.yml`. They are listed
+here as actions, not as resolved facts.
 
-### 1. The app id — done: registered
+### 1. The app id and the production deploy — done
 
 `forge register` has been run for this repository, and
 `app.id` in `manifest.yml` is the real registered id. **Do not run `forge register` again** (it
 would disconnect the app) and do not hand-edit the id.
+
+The app is deployed to production (version 2.0.0, *Runs on Atlassian* eligible) and its
+distribution status is *Sharing* for Jira and Confluence. The install link and what is verified
+about it are under [Sharing the app with a judge](#sharing-the-app-with-a-judge).
 
 A fresh fork starts from the placeholder
 `ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000`, which is schema-valid and
@@ -447,6 +510,24 @@ addition is a major version bump.
 **Current behaviour, which is what the app does today:** the dev-info probe is off by default, so
 pull-request ingestion relies on panel-supplied or caller-supplied file paths, and the missing
 source is reported through Context_Completeness rather than assumed empty.
+
+### 4. Second-account setup — manual, per site
+
+The approval scenes ([`walkthrough.md`](./walkthrough.md) scenes 4 and 6) need two people. Every
+override routes to the Jira project administrators (see
+[Known limitations](#known-limitations)), and the requester can never approve their own override
+(`SELF_APPROVAL_REJECTED`). The app cannot set this up, and the seed script does not either: it
+prints these as steps left to do by hand.
+
+1. Add a **second Atlassian account** to the site, with access to Jira and to the demo project.
+2. Make that account a **Jira project administrator** of the demo project. An approver must be one,
+   and must not be the account that requested the override.
+3. Optional, for the partial-context scene: restrict one linked Confluence page to an account other
+   than the one you demo with, which produces the `NO_PERMISSION` omission.
+4. Rehearse switching between the two accounts before recording or presenting. The app reads as
+   the signed-in user, so the second account sees only what it may read.
+
+The repository holds no record of these steps being run on a live site.
 
 ### Housekeeping, not a blocker
 

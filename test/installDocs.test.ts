@@ -65,6 +65,9 @@ const DOCS = [
 
 const cfg = defaultConfiguration();
 
+/** The public repository the submission points at. */
+const REPOSITORY_URL = 'https://github.com/rachitGupta-ai/intent-drift-Atlassian-guard';
+
 /** The way every millisecond figure is written in the docs: `20 000 ms`. */
 const ms = (value: number): string => `${value.toLocaleString('en-US').replace(/,/g, ' ')} ms`;
 
@@ -653,9 +656,51 @@ describe('installation order and admin steps (Req 21.4)', () => {
     expect(flat(install)).toMatch(/Jira required, Confluence optional/);
   });
 
-  it('carries the sharing-link placeholder and where the link comes from', () => {
-    expect(install).toContain('TODO(setup)');
-    expect(readme).toContain('TODO(setup)');
+  it('carries the real judge install link and the repository URL, and where the link comes from', () => {
+    // The link is generated in the developer console and contains a signature that changes when it
+    // is regenerated, so this asserts its *structure* (host, a path holding the app uuid that
+    // `manifest.yml` declares, both product parameters) and never the signature itself.
+    const appUuid = /\n {2}id: ari:cloud:ecosystem::app\/([0-9a-f-]{36})/.exec(manifest)?.[1];
+    expect(appUuid, 'manifest.yml app.id').toBeDefined();
+
+    const installLinksIn = (text: string): readonly string[] =>
+      [
+        ...text.matchAll(/https:\/\/developer\.atlassian\.com\/console\/install\/[^\s)`>\]]+/g),
+      ].flatMap(([link]) => link ?? []);
+
+    const linksByDocument = [DOCS[0], DOCS[1]].map(({ label, text }) => {
+      expect(text, label).not.toContain('TODO(setup)');
+      expect(text, label).toContain(REPOSITORY_URL);
+
+      const links = installLinksIn(text);
+      expect(links.length, `${label}: install link`).toBeGreaterThan(0);
+
+      for (const link of links) {
+        const url = new URL(link);
+
+        expect(url.protocol, label).toBe('https:');
+        expect(url.host, label).toBe('developer.atlassian.com');
+        expect(url.pathname, label).toBe(`/console/install/${appUuid}`);
+        expect([...url.searchParams.getAll('product')].sort(), label).toEqual(['confluence', 'jira']);
+        expect(url.searchParams.get('signature') ?? '', label).not.toEqual('');
+      }
+
+      return new Set(links);
+    });
+
+    // Both documents carry one and the same link, so a regenerated link cannot be pasted into one
+    // and forgotten in the other.
+    const [readmeLinks, installLinks] = linksByDocument;
+    expect(readmeLinks?.size).toBe(1);
+    expect(installLinks?.size).toBe(1);
+    expect([...(readmeLinks ?? [])]).toEqual([...(installLinks ?? [])]);
+
+    // The submission text must quote the same link. Structure and equality only: the prose in
+    // `docs/submission/` is deliberately outside this file's word and vocabulary checks.
+    expect(installLinksIn(read('docs/submission/devpost.md')).every((link) => readmeLinks?.has(link))).toBe(true);
+    expect(read('docs/submission/devpost.md')).toContain(REPOSITORY_URL);
+
+    expect(flat(readme)).toMatch(/Judge quick start/);
     expect(flat(install)).toMatch(/Distribution controls/);
     expect(flat(install)).toMatch(/not "within organization"/);
   });

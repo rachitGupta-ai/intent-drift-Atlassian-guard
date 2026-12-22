@@ -3,6 +3,30 @@
 An Atlassian Forge app that scores a code change against the intent its Jira work item actually
 declares, and answers **ALLOW**, **ASK**, or **BLOCK**.
 
+**Source:** <https://github.com/rachitGupta-ai/intent-drift-Atlassian-guard> · Codegeist 2026 submission ·
+[Privacy policy](./docs/legal/PRIVACY.md) · [Terms](./docs/legal/TERMS.md)
+
+## Judge quick start
+
+1. **Install** with the public link from the developer console (production deployment, distribution
+   status *Sharing*, Jira and Confluence):
+
+   [Install Intent Drift Guard](https://developer.atlassian.com/console/install/06837cf2-62b4-42f7-bd4e-2fc1474a8c0b?signature=AYABeLcutOB2mbY3tgs3pMEB%2BNUAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB2YKVmKwjG%2BFGpQxjcz6mVgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDAzeP9pzST5r7mm%2FRgIBEIA7l1WgmN%2FoOgtV%2BLOYt7aAVippcrcRPO23rYMQddyI3fOLi%2Fv4dQZAaVi0wSVHiytxOzhfcAUDwUMahXYAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgH1iZg5t7qtk7ILwF3nZCz2AAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMa9RduWvOxY%2BKJEifAgEQgDviaZhYicx2TXfI6%2FY%2FObM9a6QqW4NGK6RzOcU704nXwiIIlWRSwIgcA%2F444iMbDBi4L5%2FXfM3wDfuSbAAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAbZ8zGERrBG8fAELUwd1s0EAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAy0OsxFSI4IL2qEzjUCARCAOwsqHNO81HLAJU9kCCXoTiIWyLj56PybTj5%2FhP9v77nVg2jHtmpAcUsCHDYlCh%2FygKOVUiwdYtMOu4tiAgAAAAAMAAAQAAAAAAAAAAAAAAAAACjJF8mniU0fknBTdU%2BE%2F2j%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJ8OPkblcV0BEGLV0thX%2BwV5rGQPzwKlWr%2B96KLXgLTazicXAIS1bMXOz%2Byh8NLVklfm%2BQJjPZ60kesJx0TkMJ4WT8%3D&product=jira&product=confluence)
+
+   Pick a site that has **both Jira and Confluence**. The installer must be a site admin, and an
+   **org admin** for the Teamwork Graph `read:graph:*` scopes.
+2. **Rovo is optional.** The Rovo agent and the MCP tools need Rovo on the site. The issue panel, the
+   metrics dashboard, and the admin page work without it.
+3. **Try it** with the step-by-step testing instructions in
+   [`docs/submission/devpost.md`](./docs/submission/devpost.md#testing-instructions-for-judges): create a
+   company-managed project and a work item, open the **Intent Drift Guard** panel, and score pasted
+   paths. The scripted demo is [`docs/walkthrough.md`](./docs/walkthrough.md).
+4. **External agent over MCP:** [`docs/mcp/README.md`](./docs/mcp/README.md).
+
+The link is a Forge developer-console sharing link. Nothing in this repository verifies that it
+installs; the documentation tests only check its structure. Details and the regeneration steps are
+in [`docs/install.md`](./docs/install.md#sharing-the-app-with-a-judge).
+
 It carries the IntentGuard pattern — *score divergence from declared intent, then allow, ask, or
 block* — from the Linux shell into the AI-native SDLC. The unit of judgement is not a shell
 command but a **Change_Set**: an AI agent's planned change submitted before it opens a pull
@@ -33,6 +57,9 @@ chain (`FORGE_LLM` → `DETERMINISTIC` → `EXCLUDED`) and a spend guard.
 | [`docs/walkthrough.md`](./docs/walkthrough.md) | Scripted demo of the six scenarios (including the workflow Transition_Gate), with what to say and what to point at |
 | [`docs/mcp/`](./docs/mcp/README.md) | Connecting an external coding agent over MCP: client configs for Kiro, Cursor, and Claude Code, four worked tool calls, the refusal vocabulary, and a pre-flight checklist |
 | [`docs/mcp/agent-instruction.md`](./docs/mcp/agent-instruction.md) | Drop-in steering text telling an agent to pre-flight before opening a PR |
+| [`docs/submission/devpost.md`](./docs/submission/devpost.md) | Codegeist 2026 submission text: description, how it meets the Forge requirement, bonus-prize write-ups, **testing instructions for judges**, prepared answers |
+| [`docs/submission/video-script.md`](./docs/submission/video-script.md) | Timed script, shot list, and pre-recording checklist for the demo video |
+| [`docs/legal/PRIVACY.md`](./docs/legal/PRIVACY.md), [`docs/legal/TERMS.md`](./docs/legal/TERMS.md) | Privacy policy and terms of use |
 | [`docs/atlassian-setup-testing-integration-cost.md`](./docs/atlassian-setup-testing-integration-cost.md) | Platform research: site provisioning, per-surface limits, testing layers, cost analysis |
 | [`.kiro/specs/intent-drift-guard/`](./.kiro/specs/intent-drift-guard/) | Requirements, design, and the implementation task list |
 
@@ -109,10 +136,14 @@ The app id in this repository's `manifest.yml` is already registered, so do not 
 fresh fork the id is the placeholder `ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000`,
 and `forge register` replaces it. Deploying a placeholder id will not reach your app.
 
-**Sharing link for judges:** not yet generated — `TODO(setup)`. It comes from the developer console
-(**app → Distribution → Distribution controls → Sharing**) after a production deploy; see
-[`docs/install.md`](./docs/install.md#sharing-the-app-with-a-judge). The manifest deliberately
-declares no `licensing` entry, because that entry disables the sharing link.
+**Sharing link for judges:** the app is deployed to production (version 2.0.0, *Runs on Atlassian*
+eligible) with distribution status *Sharing*, for Jira and Confluence. The install link is in
+[Judge quick start](#judge-quick-start) above and in
+[`docs/install.md`](./docs/install.md#sharing-the-app-with-a-judge), which also says how to
+regenerate it from the developer console (**app → Distribution → Distribution controls →
+Sharing**). The manifest deliberately declares no `licensing` entry, because that entry disables
+the sharing link. The link has not been checked by anything in this repository beyond its URL
+structure.
 
 ## Commands
 
@@ -179,11 +210,15 @@ limitations below are specific rather than hedged.
 
 ## Deploy checklist — outstanding
 
-Two items in `manifest.yml` are open and one is done. They are listed with the same `TODO` markers in the
-manifest itself and in full in [`docs/install.md`](./docs/install.md#deploy-checklist--outstanding).
+The production deployment and the sharing link are done. Two items in `manifest.yml` are still open,
+and one setup step has to be repeated by hand on every site. The manifest items carry the same `TODO`
+markers in the manifest itself, and the full list is in
+[`docs/install.md`](./docs/install.md#deploy-checklist--outstanding).
 
-1. **App id: done.** `forge register` has run and `app.id` is the real registered id. Do not run it
-   again and do not hand-edit the id. (A fresh fork starts from the placeholder
+1. **App id and production deploy: done.** `forge register` has run and `app.id` is the real
+   registered id. Do not run it again and do not hand-edit the id. The app is deployed to
+   production (version 2.0.0, *Runs on Atlassian* eligible) and its distribution status is
+   *Sharing* for Jira and Confluence. (A fresh fork starts from the placeholder
    `ari:cloud:ecosystem::app/00000000-...`, which points at nothing, and needs `forge register`.)
 2. **The `app.rovo` block is staged, not active.** It is commented out in `manifest.yml` because no
    published manifest schema accepts it yet: `forge lint` on CLI 14.2.0 (`@forge/manifest` 13.7.0)
@@ -198,6 +233,10 @@ manifest itself and in full in [`docs/install.md`](./docs/install.md#deploy-chec
    major version bump (`forge deploy`, then `forge install --upgrade`). Until then the Jira
    dev-info probe is **off by default**, so the change-set ingestor uses the paths the panel or the
    MCP caller supplies and reports the gap through Context_Completeness.
+4. **A second account is needed for the approval scenes, and is set up by hand.** Overrides route to
+   the Jira project administrators and the requester can never approve their own, so a second
+   Atlassian account must be added to the site and made a project administrator of the demo
+   project. The steps are in [`docs/install.md`](./docs/install.md#deploy-checklist--outstanding).
 
 Housekeeping, not a blocker: the three UI `resources` entries point at `static/*/src/index.tsx`
 rather than a `static/*/build` directory, and an in-manifest note still calls those files
