@@ -1,0 +1,25 @@
+{
+  "scenario": "insufficient-intent",
+  "scene": 5,
+  "title": "No intent to score against (ASK)",
+  "tool": "score_change_drift",
+  "input": {
+    "workItemKey": "IDG-7",
+    "changedPaths": "src/queue/consumer.ts",
+    "changeSummary": "Adds a bounded queue consumer with backpressure."
+  },
+  "expect": {
+    "action": "ASK",
+    "preflight": true,
+    "authorshipType": "AGENT",
+    "reasonCodesInclude": [
+      "INSUFFICIENT_INTENT"
+    ]
+  },
+  "inScopePaths": [],
+  "outOfScopePaths": [
+    "src/queue/consumer.ts"
+  ],
+  "manualSteps": [],
+  "notes": "The work item has no description, no criteria, and no linked sources. The answer is ASK, not ALLOW: an absent contract is not a clean bill of health."
+}

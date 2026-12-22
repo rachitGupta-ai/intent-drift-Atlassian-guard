@@ -1,0 +1,30 @@
+{
+  "scenario": "cross-team",
+  "scene": 4,
+  "title": "Cross-team change and four-eyes approval",
+  "tool": "score_change_drift",
+  "input": {
+    "workItemKey": "IDG-5",
+    "changedPaths": "src/checkout/totals.ts, src/checkout/cart.ts, src/pricing/engine.ts, src/pricing/breakdown.ts",
+    "changeSummary": "Moves total calculation out of checkout into the pricing service and returns the breakdown checkout displays."
+  },
+  "expect": {
+    "action": "ASK",
+    "preflight": true,
+    "authorshipType": "AGENT",
+    "reasonCodesInclude": []
+  },
+  "inScopePaths": [
+    "src/checkout/totals.ts",
+    "src/checkout/cart.ts"
+  ],
+  "outOfScopePaths": [
+    "src/pricing/engine.ts",
+    "src/pricing/breakdown.ts"
+  ],
+  "manualSteps": [
+    "Make sure a second account is a Jira project administrator: approvals route to project admins because no query returns team member account ids, and an approver may not be the requester.",
+    "Request the override in the issue panel with a justification of at least 20 characters, then approve from the other account."
+  ],
+  "notes": "The pricing paths sit outside the checkout work item’s declared areas and belong to the other team stand-in, so the change is cross-team. Blast radius contributes only where the Teamwork Graph can resolve ownership; where it cannot, the component is EXCLUDED and the remaining weights renormalize."
+}

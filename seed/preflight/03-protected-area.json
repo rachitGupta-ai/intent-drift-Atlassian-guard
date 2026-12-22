@@ -1,0 +1,30 @@
+{
+  "scenario": "protected-area",
+  "scene": 3,
+  "title": "A protected area (BLOCK)",
+  "tool": "score_change_drift",
+  "input": {
+    "workItemKey": "IDG-4",
+    "changedPaths": "src/session/rotation.ts, src/session/schedule.ts, src/auth/tokenVerifier.ts",
+    "changeSummary": "Issues a new signing key on a schedule with a one-window overlap, records each rotation, and adjusts the verifier to accept the overlap."
+  },
+  "expect": {
+    "action": "BLOCK",
+    "preflight": true,
+    "authorshipType": "AGENT",
+    "reasonCodesInclude": [
+      "PROTECTED_AREA"
+    ]
+  },
+  "inScopePaths": [
+    "src/session/rotation.ts",
+    "src/session/schedule.ts"
+  ],
+  "outOfScopePaths": [
+    "src/auth/tokenVerifier.ts"
+  ],
+  "manualSteps": [
+    "Add the protected-area glob **/auth/** on the admin page. It lives in Drift_Configuration, in Forge app storage, which a REST seed cannot write."
+  ],
+  "notes": "The protected-area rule is the first in the decision chain and forces BLOCK whatever the components computed. The calibration clamp does not soften it, which is the point of the scene."
+}

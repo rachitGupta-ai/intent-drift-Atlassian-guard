@@ -1,0 +1,16 @@
+{
+  "$comment": [
+    "Cursor MCP client configuration for Intent Drift Guard (Req 17.7).",
+    "Copy into .cursor/mcp.json (project) or ~/.cursor/mcp.json (global), and replace <appId> with",
+    "the UUID part of app.id in manifest.yml. Cursor recognizes a remote server from 'url' alone",
+    "and runs the OAuth sign-in on first connect. The four tools appear as get_intent_contract,",
+    "score_change_drift, request_approval, and explain_verdict - the action 'name' values in the",
+    "manifest, not the hyphenated keys.",
+    "$comment is not part of the Cursor schema; it is ignored, and can be deleted."
+  ],
+  "mcpServers": {
+    "intent-drift-guard": {
+      "url": "https://mcp.atlassian.com/forge/<appId>"
+    }
+  }
+}

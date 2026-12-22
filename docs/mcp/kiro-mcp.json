@@ -1,0 +1,22 @@
+{
+  "$comment": [
+    "Kiro MCP client configuration for Intent Drift Guard (Req 17.7).",
+    "Copy into .kiro/settings/mcp.json (workspace) or ~/.kiro/settings/mcp.json (user), and",
+    "replace <appId> with the UUID part of app.id in manifest.yml - everything after",
+    "'ari:cloud:ecosystem::app/'. A site or org admin must enable external tools for the app",
+    "first; see README.md in this directory. Kiro identifies a remote server by the 'url' key and",
+    "runs the OAuth 2.1 sign-in itself, so no command, token, or header belongs here.",
+    "autoApprove is deliberately empty: request_approval is the one non-GET tool, and an approval",
+    "request names a human and is written to the audit trail, so it should stay a prompt. Adding",
+    "'*' here would auto-approve it too. $comment is not part of the Kiro schema; it is ignored,",
+    "and can be deleted."
+  ],
+  "mcpServers": {
+    "intent-drift-guard": {
+      "url": "https://mcp.atlassian.com/forge/<appId>",
+      "disabled": false,
+      "autoApprove": [],
+      "disabledTools": []
+    }
+  }
+}

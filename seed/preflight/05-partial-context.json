@@ -1,0 +1,29 @@
+{
+  "scenario": "partial-context",
+  "scene": 5,
+  "title": "Partial context, stated rather than hidden",
+  "tool": "score_change_drift",
+  "input": {
+    "workItemKey": "IDG-6",
+    "changedPaths": "src/refunds/window.ts, src/refunds/policy.ts",
+    "changeSummary": "Resolves every region through one refund window table, with the longest configured window as the fallback."
+  },
+  "expect": {
+    "action": "ANY",
+    "preflight": true,
+    "authorshipType": "AGENT",
+    "reasonCodesInclude": [
+      "PARTIAL_CONTEXT"
+    ]
+  },
+  "inScopePaths": [
+    "src/refunds/window.ts",
+    "src/refunds/policy.ts"
+  ],
+  "outOfScopePaths": [],
+  "manualSteps": [
+    "Restrict the page \"IDG demo: refund windows — restricted appendix\" to an account other than the demo account.",
+    "A Jira-only install shows the same thing for a different reason: the category comes back POSSIBLY_OMITTED with MISSING_SCOPE."
+  ],
+  "notes": "The verdict is tagged rather than withheld. Any action is acceptable here — what the scene demonstrates is the category, the reason, and PARTIAL_CONTEXT on the verdict itself."
+}

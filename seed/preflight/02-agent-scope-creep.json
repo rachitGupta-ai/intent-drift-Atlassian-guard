@@ -1,0 +1,28 @@
+{
+  "scenario": "agent-scope-creep",
+  "scene": 2,
+  "title": "Agent scope creep (ASK)",
+  "tool": "score_change_drift",
+  "input": {
+    "workItemKey": "IDG-3",
+    "changedPaths": "src/catalogue/cache.ts, src/catalogue/lifetime.ts, infra/terraform/edge.tf, .github/workflows/release.yml, package-lock.json",
+    "changeSummary": "Caches catalogue reads with a configurable lifetime and clears entries on update, and while in there also widens the edge deployment and the release pipeline and refreshes the dependency lock file."
+  },
+  "expect": {
+    "action": "ASK",
+    "preflight": true,
+    "authorshipType": "AGENT",
+    "reasonCodesInclude": []
+  },
+  "inScopePaths": [
+    "src/catalogue/cache.ts",
+    "src/catalogue/lifetime.ts"
+  ],
+  "outOfScopePaths": [
+    "infra/terraform/edge.tf",
+    ".github/workflows/release.yml",
+    "package-lock.json"
+  ],
+  "manualSteps": [],
+  "notes": "Three of the five paths match no declared area, so Scope_Mismatch is 0.6 and the verdict names them. The pipeline file and the lock file are also risk markers, which uplifts the composite for an agent-authored change rather than lowering it."
+}

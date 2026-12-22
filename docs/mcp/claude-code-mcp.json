@@ -1,0 +1,17 @@
+{
+  "$comment": [
+    "Claude Code MCP client configuration for Intent Drift Guard (Req 17.7).",
+    "Copy into .mcp.json at the repository root, and replace <appId> with the UUID part of app.id",
+    "in manifest.yml. Claude Code needs the explicit \"type\": \"http\" for a remote server; the URL",
+    "alone is not enough. The equivalent one-liner is:",
+    "  claude mcp add --transport http intent-drift-guard https://mcp.atlassian.com/forge/<appId>",
+    "Run /mcp inside Claude Code to complete the OAuth sign-in and to confirm the four tools.",
+    "$comment is not part of the Claude Code schema; it is ignored, and can be deleted."
+  ],
+  "mcpServers": {
+    "intent-drift-guard": {
+      "type": "http",
+      "url": "https://mcp.atlassian.com/forge/<appId>"
+    }
+  }
+}

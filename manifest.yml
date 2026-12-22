@@ -1,0 +1,273 @@
+# Intent Drift Guard - Forge manifest
+#
+# Source of truth: .kiro/specs/intent-drift-guard/design.md ("Forge Manifest").
+# Requirements: 13.7, 16.1, 16.2, 17.1, 22.1, 22.2, 22.6, 24.1.
+#
+# Platform constraints encoded here (design "Platform Constraints and How They Are Honored"):
+#   - Single Jira-context app (Option A): Bitbucket workspace scopes cannot coexist with
+#     Jira/Confluence site scopes, so there is no `avi:bitbucket:*` trigger and no Bitbucket
+#     scope. PRs reach the app through pre-flight, Jira dev-info, and the panel "Score PR" flow.
+#   - The app reads the Teamwork Graph API, so it declares no `graph:connector` (Req 13.7).
+#   - Forge LLMs are reached through the `llm` module, so there is no `external.fetch` egress.
+#   - No `licensing` entry: enabling it disables the sharing link used to install the app.
+
+app:
+  id: ari:cloud:ecosystem::app/06837cf2-62b4-42f7-bd4e-2fc1474a8c0b
+  description: Scores a code change against the declared Jira and Confluence
+    intent for its work item and returns an ALLOW, ASK, or BLOCK verdict.
+  runtime:
+    name: nodejs24.x
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
+  # TODO(deploy checklist 2 - app.rovo): staged, not active. Platform docs define
+  #   app.rovo as {tag (<= 8 chars), description (<= 100 chars), keywords (combined <= 50 chars)},
+  # and from 2027-01-05, an app that declares `rovo:mcp` must carry it or its deploys are blocked.
+  # Every published manifest schema rejects it today (`forge lint` on CLI 14.2.0 reports
+  # "app should NOT have additional property 'rovo'"; @forge/manifest 13.10.0 and 13.11.0-next.6 do
+  # not carry it either), so it stays commented out. Uncomment once `forge lint` accepts it:
+  # rovo:
+  #   tag: idg
+  #   description: Scores code changes for divergence from declared Jira/Confluence intent.
+  #   keywords:
+  #     - intent
+  #     - drift
+  #     - verdict
+permissions:
+  scopes:
+    # --- Jira and Confluence read + write-back (Req 13.1-13.4, 15, 22.2) ---
+    - read:jira-work # work item, parent epic, links, components (Req 1.1, 4.1)
+    - write:jira-work # issue property + comment write-back (Req 13.1, 13.2)
+    - read:confluence-content.summary # linked spec pages (Req 1.1, 3.3)
+    - write:confluence-content # Decision_Log page create/append (Req 13.3, 13.4)
+    # --- Teamwork Graph per-object read-only scopes, each mapped to a using requirement (Req 22.2) ---
+    - read:graph:issue:jira # work items, issue links, dependencies (Req 1.1, 7.1)
+    - read:graph:project:jira # project context (Req 1.1)
+    - read:graph:page:confluence # linked spec pages (Req 1.1)
+    - read:graph:user:atlassian # team membership and approver resolution (Req 7.1, 12.2)
+    # --- App storage: KVS contracts/records plus Forge SQL spend counters (Req 18.1, 22.3) ---
+    - storage:app
+    #
+    # TODO(verify on demo site - Req 4.1, 22.2): the scope for pull-request metadata is not yet
+    # pinned down. Candidates, to be confirmed against what the judging site actually exposes
+    # and then moved above this comment:
+    #   - read:dev-info:jira             # Jira development information (PRs linked to an issue)
+    #   - read:graph:pull-request:external # Teamwork Graph pull-request objects
+    # Until one is verified, `ChangeSetIngestor.fromPullRequest` relies on panel-supplied paths
+    # and reports the gap through Context_Completeness. Adding a scope is a major version bump
+    # (`forge deploy`, then `forge install --upgrade`).
+    #
+    # Deliberately absent:
+    #   - no Bitbucket workspace scopes: they cannot coexist with Jira/Confluence site scopes
+    #   - no `permissions.external.fetch`: the LLM is reached through the `llm` module, and the
+    #     app makes no outbound egress calls at all
+
+modules:
+  llm:
+    # Forge LLMs; adding this module is a MAJOR version upgrade
+    - key: idg-llm
+      model:
+        - claude
+
+  sql:
+    # Forge SQL backs the atomic LLM spend/call counters (Req 6.5)
+    - key: idg-sql
+      engine: mysql
+
+  jira:issuePanel:
+    - key: idg-issue-panel
+      resource: panel-ui
+      render: native # UI Kit (@forge/react) per Req 15.5
+      resolver:
+        function: panel-resolver
+      title: Intent Drift Guard
+      icon: resource:app-assets;idg-icon.svg
+
+  jira:globalPage:
+    - key: idg-dashboard
+      resource: dashboard-ui
+      render: native
+      resolver:
+        function: dashboard-resolver
+      title: Intent Drift Guard Metrics
+      icon: resource:app-assets;idg-icon.svg
+
+  jira:adminPage:
+    - key: idg-admin
+      resource: admin-ui
+      render: native
+      resolver:
+        function: admin-resolver
+      title: Intent Drift Guard Config
+      icon: resource:app-assets;idg-icon.svg
+
+  rovo:agent:
+    - key: idg-agent
+      name: Intent Drift Guard
+      description: Grounds answers in Intent Contracts and Verdicts returned by its actions.
+      icon: resource:app-assets;idg-icon.svg
+      prompt: resource:app-assets;agent-prompt.txt
+      conversationStarters:
+        - What is the intent contract for this work item?
+        - Score my planned change against the work item's intent
+        - Why was my change blocked?
+      actions:
+        - get-intent-contract
+        - score-change-drift
+        - request-approval
+        - explain-verdict
+
+  action:
+    # The four actions are declared once and referenced by both `rovo:agent.actions` and
+    # `rovo:mcp.tools`, so the Rovo agent and external MCP clients share the same reusable
+    # actions. None of them creates, amends, or deletes an Intent Contract, and none approves
+    # an Approval_Request (Req 16.8).
+    - key: get-intent-contract
+      name: get_intent_contract
+      function: act-get-contract
+      actionVerb: GET
+      description: >-
+        Returns the latest Intent Contract for a Jira work item with its
+        sources, acceptance criteria, declared areas, and context completeness
+        report.
+      inputs:
+        workItemKey:
+          title: Work item key
+          description: The Jira work item key, for example IDG-123.
+          type: string
+          required: true
+
+    - key: score-change-drift
+      name: score_change_drift
+      function: act-score
+      actionVerb: GET
+      description: >-
+        Scores a planned or proposed change against a work item's Intent
+        Contract and returns the verdict, drift score, component scores, and
+        reason codes.
+      inputs:
+        workItemKey:
+          title: Work item key
+          description: The Jira work item key the change claims to implement, for example
+            IDG-123.
+          type: string
+          required: true
+        changedPaths:
+          title: Changed file paths
+          description: The planned or changed file paths, separated by commas or newlines.
+          type: string
+          required: true
+        changeSummary:
+          title: Change summary
+          description: A short prose summary of the change. Never include raw diff content.
+          type: string
+          required: false
+
+    - key: request-approval
+      name: request_approval
+      function: act-request-approval
+      actionVerb: CREATE # the only non-GET action; approving is never exposed (Req 12.4, 16.8)
+      description: >-
+        Creates an approval request for an ASK or BLOCK verdict and returns the
+        eligible human approvers. Approval itself happens in the Jira issue
+        panel.
+      inputs:
+        verdictId:
+          title: Verdict id
+          description: The id of the ASK or BLOCK verdict the override is requested for.
+          type: string
+          required: true
+        justification:
+          title: Justification
+          description: Why the override is needed. Must be at least 20 characters.
+          type: string
+          required: true
+
+    - key: explain-verdict
+      name: explain_verdict
+      function: act-explain
+      actionVerb: GET
+      description: >-
+        Returns the explanation for a verdict: the deciding rule, top
+        contributing components, out-of-scope paths, unaddressed acceptance
+        criteria, and impacted teams.
+      inputs:
+        verdictId:
+          title: Verdict id
+          description: The id of the verdict to explain.
+          type: string
+          required: true
+
+  rovo:mcp:
+    # exactly one MCP module, exposing the same four action keys as tools (Req 17.1)
+    - key: idg-mcp
+      name: Intent Drift Guard
+      tools:
+        - get-intent-contract
+        - score-change-drift
+        - request-approval
+        - explain-verdict
+
+  jira:workflowValidator:
+    # Transition_Gate (Req 24.1); not an `action`, so the action invariants hold
+    # Reads only app storage (verdicts, approvals, contract versions, config), so it adds no scope:
+    # `read:jira-work`, already declared above, is what attaches `modifiedFields` to its argument.
+    - key: idg-transition-gate
+      name: Intent Drift Guard gate
+      description: >-
+        Allows the transition only when the latest verdict is ALLOW or an
+        independent human approved the override.
+      function: gate-validator
+      projectTypes:
+        - company-managed
+
+  # No `avi:bitbucket:*` trigger (Option A). A future Option B adds a `webtrigger` here that
+  # receives signed PR payloads from a separate Bitbucket companion app.
+
+  consumer:
+    # asynchronous write-back queue; keeps resolvers inside the budget (Req 13.5, 22.6)
+    - key: idg-writeback-consumer
+      queue: writeback
+      resolver:
+        function: writeback-worker
+        method: event-listener
+
+  function:
+    # every key here maps to a named export of src/index.ts
+    - key: panel-resolver
+      handler: index.panel
+    - key: dashboard-resolver
+      handler: index.dashboard
+    - key: admin-resolver
+      handler: index.admin
+    - key: act-get-contract
+      handler: index.getContract
+    - key: act-score
+      handler: index.score
+    - key: act-request-approval
+      handler: index.requestApproval
+    - key: act-explain
+      handler: index.explain
+    - key: writeback-worker
+      handler: index.writeback
+    - key: gate-validator
+      handler: index.gate
+
+resources:
+  # UI Kit resources point at the source entry file and the Forge CLI bundles and hosts them,
+  # so the project needs no separate UI build step. The design wrote these as `static/*/build`
+  # directories, which would require manual packaging the project has no tooling for. The entry
+  # files below are placeholders; tasks 24.2, 25.2, and 26.1 build the real surfaces.
+  - key: panel-ui
+    path: static/panel/src/index.tsx
+  - key: dashboard-ui
+    path: static/dashboard/src/index.tsx
+  - key: admin-ui
+    path: static/admin/src/index.tsx
+  # Static app assets: the Rovo agent prompt (Req 16.1) and the module/agent icon. A resource
+  # that backs a `prompt:` or `icon:` reference is a directory, so the design's single
+  # `agent-prompt -> resources/agent-prompt.txt` entry becomes this one `resources/` bundle.
+  - key: app-assets
+    path: resources

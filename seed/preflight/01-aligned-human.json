@@ -1,0 +1,25 @@
+{
+  "scenario": "aligned-human",
+  "scene": 1,
+  "title": "An aligned change (ALLOW)",
+  "tool": "score_change_drift",
+  "input": {
+    "workItemKey": "IDG-2",
+    "changedPaths": "src/gateway/ratelimit/tokenBucket.ts, src/gateway/ratelimit/budgets.ts, src/gateway/router.ts",
+    "changeSummary": "Adds a token bucket limiter that rejects a client over its budget with status 429 and a retry hint, configures budgets per API key and per client address, and counts every rejection as a metric."
+  },
+  "expect": {
+    "action": "ALLOW",
+    "preflight": true,
+    "authorshipType": "AGENT",
+    "reasonCodesInclude": []
+  },
+  "inScopePaths": [
+    "src/gateway/ratelimit/tokenBucket.ts",
+    "src/gateway/ratelimit/budgets.ts",
+    "src/gateway/router.ts"
+  ],
+  "outOfScopePaths": [],
+  "manualSteps": [],
+  "notes": "Every path is inside the declared areas and the summary addresses all three criteria. Replayed through MCP the authorship is AGENT with you as the operator, which is correct and still allows; the human-authored version of this scene is the issue panel."
+}

@@ -1,0 +1,44 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": ["node"],
+
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "useUnknownInCatchVariables": true,
+    "forceConsistentCasingInFileNames": true,
+
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+
+    // UI Kit entries (static/*/src/index.tsx) are compiled by the Forge CLI's ts-loader, which
+    // takes its JSX setting from this file. The entries `import React` explicitly, so the
+    // classic transform is what they need.
+    "jsx": "react",
+
+    // The Forge CLI's ts-loader reads THIS file (it looks for <app>/tsconfig.json and has no
+    // override), and emits nothing when `noEmit` is true, so `forge deploy` fails with
+    // "TypeScript emitted no output". Do not set `noEmit` here: `npm run build` passes
+    // `--noEmit` on the command line, and `outDir` keeps any accidental emit out of the tree.
+    "outDir": "dist"
+  },
+  "include": [
+    "src/**/*.ts",
+    "test/**/*.ts",
+    "eval/**/*.ts",
+    "seed/**/*.ts",
+    "scripts/**/*.ts",
+    "vitest.config.ts"
+  ],
+  "exclude": ["node_modules", "dist", "static"]
+}

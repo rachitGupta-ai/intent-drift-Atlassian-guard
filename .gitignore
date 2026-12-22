@@ -1,0 +1,23 @@
+node_modules/
+dist/
+coverage/
+
+# Forge CLI
+.forge/
+manifest.yml.bak
+
+# Built Custom UI / UI Kit bundles (produced by `forge deploy`)
+static/*/build/
+
+# Evaluation output
+eval/results/
+
+# Local tooling caches
+.eslintcache
+.vitest/
+*.tsbuildinfo
+
+# Never commit site credentials used by the seed script
+.env
+.env.*
+!.env.example
