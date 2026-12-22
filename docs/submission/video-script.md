@@ -33,6 +33,13 @@ Rehearse every scene once end to end before the real take.
       `seed/preflight/` (`IDG-3` scope creep, `IDG-4` protected area, `IDG-6` partial context are the
       keys used in the fixtures; check yours). Either `npm run seed` has run, or you made the work
       items by hand (see the testing instructions in [`devpost.md`](./devpost.md)).
+- [ ] **The panel is hidden until you reveal it, and the reveal is rehearsed.** Jira's new issue view
+      hides a Forge issue panel by default. On each work item you show (scenes 2, 4, 5, and 6),
+      open the issue's three-dot menu (**⋯**, top right of the issue view, beside the watch and share
+      icons) or the **Apps** button and pick **Intent Drift Guard**. The panel then renders above the
+      **Activity** section. Practise it until it fits the six seconds scene 2 gives it (0:30 to 0:36).
+      A Jira admin can make issue panels visible by default; see
+      [Atlassian's guide for enabling issue panels by default](https://community.developer.atlassian.com/t/enabling-jira-issue-panels-by-default-a-guide-for-jira-administrators/91322).
 - [ ] **Calibration minimum set to `0`** on the admin page (**Jira → Apps → Intent Drift Guard
       Config → Decision thresholds → Calibration minimum (verdicts)**). Without it a threshold-derived
       BLOCK is softened to ASK on a fresh site.
@@ -102,7 +109,9 @@ agent that has a finished diff touching `infra/terraform/edge.tf` and `package-l
 **Screen:** The same work item, with the **Intent Drift Guard** issue panel open.
 
 **Actions**
-1. 0:30: Open the work item and scroll to the **Intent Drift Guard** panel.
+1. 0:30: Open the work item. Reveal the panel first: open the three-dot menu (**⋯**, top right,
+   beside the watch and share icons) or the **Apps** button and pick **Intent Drift Guard**. Then
+   scroll to the panel above the **Activity** section.
 2. 0:36: Point to the contract version, then the sources with links.
 3. 0:43: Point to the acceptance criteria, then the declared areas.
 4. 0:50: Point to the completeness report. Leave the cursor on it for two seconds.
@@ -163,7 +172,9 @@ then the same panel signed in as the requester.
    (including `src/auth/tokenVerifier.ts`). Approve the call.
 2. 2:07: The result is **BLOCK** with the reason code `PROTECTED_AREA`. Point to the reason code. Say
    that the score is low and it does not matter.
-3. 2:15: Switch to the Jira panel on `IDG-4`. Show the BLOCK card and the Jira comment the app added.
+3. 2:15: Switch to the Jira work item `IDG-4`. Reveal the panel first (three-dot menu **⋯** or the
+   **Apps** button, then **Intent Drift Guard**). Show the BLOCK card and the Jira comment the app
+   added.
 4. 2:22: Click the **Request an override of the BLOCK verdict** button, type a justification of at least 20
    characters, and click **Submit the override request**.
 5. 2:30: With the **same account**, click **Approve override**. Show the refusal
@@ -191,7 +202,9 @@ second account's browser profile.
 1. 2:45: As the requester, click the gated transition (into Done). Jira shows the refusal. Read the
    message: it names the verdict, `BLOCK`, and its reason codes, and points to the panel.
 2. 2:55: Try again. It is refused again, because a request is not an approval.
-3. 3:02: Cut to the second account's profile. Open the same panel and click **Approve override**.
+3. 3:02: Cut to the second account's profile. Open the same work item and reveal the panel first if
+   it is not showing (three-dot menu **⋯** or the **Apps** button, then **Intent Drift Guard**). Click
+   **Approve override**.
 4. 3:12: Cut back to the first account. Try the transition a third time. It goes through.
 5. 3:20: Show the panel: the verdict is still BLOCK in the record, and the approval is a separate,
    attributed event.
@@ -221,6 +234,7 @@ second account's browser profile.
 3. 3:46: Scroll to the insights (rapid approvals, approver concentration, repeat drifters). One
    second each, no explanation.
 4. 3:52: Open the work item that links the page your account cannot read (`IDG-6` in the fixtures).
+   Reveal the panel first (three-dot menu **⋯** or the **Apps** button, then **Intent Drift Guard**).
    Show the completeness report with a `POSSIBLY_OMITTED` category and its reason.
 5. 4:00: Score any change. Point to `PARTIAL_CONTEXT` on the verdict and the warning in the panel.
 

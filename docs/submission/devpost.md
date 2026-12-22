@@ -328,9 +328,13 @@ https://developer.atlassian.com/console/install/06837cf2-62b4-42f7-bd4e-2fc1474a
    - Every refund is written to the audit log.
    ```
 
-3. **Open the work item** and find the **Intent Drift Guard** issue panel. It shows the
-   Intent_Contract version, its sources, the criteria, the declared areas, and the completeness
-   report.
+3. **Open the work item and reveal the panel.** Jira's new issue view hides a Forge issue panel by
+   default, so the **Intent Drift Guard** panel is not on the page until you ask for it. At the top
+   right of the issue view, beside the watch and share icons, open the three-dot menu (**⋯**) or the
+   **Apps** button, and pick **Intent Drift Guard**. The panel then renders above the **Activity**
+   section. It shows the Intent_Contract version, its sources, the criteria, the declared areas, and
+   the completeness report. A Jira admin can make issue panels visible by default; see
+   [Atlassian's guide for enabling issue panels by default](https://community.developer.atlassian.com/t/enabling-jira-issue-panels-by-default-a-guide-for-jira-administrators/91322).
 4. **Score a change with pasted paths.** In the panel's **Score a change** section, paste into
    **Paths you are about to change**:
 
@@ -362,10 +366,11 @@ https://developer.atlassian.com/console/install/06837cf2-62b4-42f7-bd4e-2fc1474a
      softens a threshold-derived BLOCK to ASK, and a fresh site has none.
    - Under **Protected areas**, put `**/auth/**` in **Protected path patterns (one per line)** and
      click **Replace the protected path patterns**.
-7. **Score a protected path.** Back on the work item, paste `src/payments/refund.ts` and
-   `src/auth/session.ts` and score. By design this is a **BLOCK** with the reason code
-   `PROTECTED_AREA`, whatever the score, and a Jira comment is added to the work item. This behaviour
-   is covered by the automated tests; it has not been recorded as run on a live site.
+7. **Score a protected path.** Back on the work item (reveal the panel again as in step 3 if it is
+   not showing), paste `src/payments/refund.ts` and `src/auth/session.ts` and score. By design this
+   is a **BLOCK** with the reason code `PROTECTED_AREA`, whatever the score, and a Jira comment is
+   added to the work item. This behaviour is covered by the automated tests; it has not been
+   recorded as run on a live site.
 8. **Dashboard.** Open **Jira → Apps → Intent Drift Guard Metrics**. It reports the verdicts you just
    produced, filtered to what your account can read.
 9. **Workflow gate (optional).** In the company-managed project, edit the workflow in the **new

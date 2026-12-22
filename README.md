@@ -19,8 +19,13 @@ declares, and answers **ALLOW**, **ASK**, or **BLOCK**.
    metrics dashboard, and the admin page work without it.
 3. **Try it** with the step-by-step testing instructions in
    [`docs/submission/devpost.md`](./docs/submission/devpost.md#testing-instructions-for-judges): create a
-   company-managed project and a work item, open the **Intent Drift Guard** panel, and score pasted
-   paths. The scripted demo is [`docs/walkthrough.md`](./docs/walkthrough.md).
+   company-managed project and a work item, reveal the **Intent Drift Guard** panel, and score pasted
+   paths. Jira's new issue view hides a Forge issue panel by default, so on the work item first open
+   the three-dot menu (**⋯**, top right of the issue view, beside the watch and share icons) or the
+   **Apps** button and pick **Intent Drift Guard**. The panel then renders above the **Activity**
+   section. A Jira admin can make issue panels visible by default; see
+   [Atlassian's guide for enabling issue panels by default](https://community.developer.atlassian.com/t/enabling-jira-issue-panels-by-default-a-guide-for-jira-administrators/91322).
+   The scripted demo is [`docs/walkthrough.md`](./docs/walkthrough.md).
 4. **External agent over MCP:** [`docs/mcp/README.md`](./docs/mcp/README.md).
 
 The link is a Forge developer-console sharing link. Nothing in this repository verifies that it

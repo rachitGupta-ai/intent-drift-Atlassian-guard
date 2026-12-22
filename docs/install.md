@@ -366,8 +366,13 @@ established to be unavailable, and able to overshoot by at most `shards × max r
 
 ## 7. Verify the install
 
-1. **Panel.** Open a work item that has a description and acceptance criteria. The panel shows the
-   Intent_Contract version, its sources, criteria, declared areas, and the completeness report.
+1. **Panel.** Open a work item that has a description and acceptance criteria, then reveal the
+   panel. Jira's new issue view hides a Forge issue panel by default, so open the issue's three-dot
+   menu (**⋯**, top right of the issue view, beside the watch and share icons) or the **Apps**
+   button and pick **Intent Drift Guard**. The panel then renders above the **Activity** section. It
+   shows the Intent_Contract version, its sources, criteria, declared areas, and the completeness
+   report. A Jira admin can make issue panels visible by default; see
+   [Atlassian's guide for enabling issue panels by default](https://community.developer.atlassian.com/t/enabling-jira-issue-panels-by-default-a-guide-for-jira-administrators/91322).
 2. **Score something.** Use the panel, the Rovo agent (`score_change_drift`), or an MCP client. A
    verdict appears with its score breakdown and reason codes.
 3. **Write-back.** An ASK or BLOCK verdict adds a Jira comment on the work item and a decision

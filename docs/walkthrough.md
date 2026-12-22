@@ -64,7 +64,12 @@ See [Known limitations](./install.md#known-limitations).
 
 **Do**
 
-1. Open the demo work item that has acceptance criteria and declared areas in the Jira issue panel.
+1. Open the demo work item that has acceptance criteria and declared areas, then reveal the panel.
+   Jira's new issue view hides a Forge issue panel by default, so open the issue's three-dot menu
+   (**⋯**, top right of the issue view, beside the watch and share icons) or the **Apps** button and
+   pick **Intent Drift Guard**. The panel then renders above the **Activity** section. A Jira admin
+   can make issue panels visible by default; see
+   [Atlassian's guide for enabling issue panels by default](https://community.developer.atlassian.com/t/enabling-jira-issue-panels-by-default-a-guide-for-jira-administrators/91322).
 2. Read out what the panel shows: the Intent_Contract version, its sources with links, the extracted
    acceptance criteria, the declared areas, and the completeness report.
 3. Score a change whose file paths all sit inside the declared areas and whose summary addresses the
