@@ -1,4 +1,4 @@
-"""Builds the 5-slide Intent Drift Guard deck (16:9).
+"""Builds the 6-slide Intent Drift Guard deck (16:9).
 
 Visual language follows the TerraVow hackathon deck: dark canvas, green kicker and brand mark,
 bordered cards with tinted fills, numbered steps with arrows, and ALLOW / ASK / BLOCK chips.
@@ -6,7 +6,8 @@ bordered cards with tinted fills, numbered steps with arrows, and ALLOW / ASK / 
 Run alone:  python3 build_slides.py      (speaker notes come from cues.json when it exists)
 build_demo.py calls build_slides(cues) after it renders the narration.
 
-Slide order matches the cue sheet: S1 = slides 1-2, S2 = slide 3, S8 = slide 4, S9 = slide 5.
+Narration segments per slide: S1 = slides 1-2, S2 = slide 3, S3-S7 live demo, S8 = slide 4,
+S9 = slide 5 (security), S10 live (eval report), S11 = slide 6.
 """
 import json
 from pathlib import Path
@@ -305,7 +306,7 @@ def slide_features(D, cues):
     s = D.new("Hard rules beat soft scores, and a human makes the call", "Key features",
               footer="Spend guard defaults: $15 per month per environment and 200 model calls per day per installation. "
                      "Every Jira and Confluence call goes through asUser().",
-              notes=_notes(cues, "S8"))
+              notes=_notes(cues, "S8", "Back on the deck after the live scenes S3 to S7."))
     feats = [("Rovo agent + MCP tools", "The same four actions power a Rovo agent and Atlassian's MCP server, so "
                                         "Kiro, Cursor or Claude Code can pre-flight from the editor.", BLUE),
              ("Path_To_Allow", "For an ASK or a BLOCK, the smallest set of files to drop to reach ALLOW.", GREEN),
@@ -335,8 +336,53 @@ def slide_features(D, cues):
         x += wd + 0.15
 
 
+def slide_security(D, cues):
+    s = D.new("It also contains a hijacked agent", "Security",
+              footer="Risk markers from src/core/types.ts (AGENT_RISK_MARKERS). Only the change summary is carried, "
+                     "never raw diff content (Req 22.3). Protected areas are admin-configured path globs.",
+              notes=_notes(cues, "S9"))
+    lw_, gap = 4.75, 0.45
+    rx = MX + lw_ + gap
+    rw = W - MX - rx
+    text(s, MX, 1.65, lw_, 0.3, "WHAT A HIJACKED AGENT TRIES", size=11, bold=True, color=RED)
+    text(s, rx, 1.65, rw, 0.3, "WHAT INTENT DRIFT GUARD DOES", size=11, bold=True, color=GREEN)
+    m = {"font": MONO, "color": GREEN, "size": 12}
+    rows = [("Wander outside the ticket",
+             [("Scope mismatch rises and the verdict names every out-of-scope file", {})], "SCORE \u2191", AMBER),
+            ("Slip a change into the pipeline or dependencies",
+             [("CICD_CONFIG", m), (" and ", {}), ("DEPENDENCY_MANIFEST", m), (" risk markers raise the score", {})],
+             "SCORE \u2191", AMBER),
+            ("Weaken auth code or reach for secrets",
+             [("AUTH_CODE", m), (" and ", {}), ("SECRETS_LIKE_FILE", m),
+              (" markers; a protected area is BLOCK whatever the score", {})], "BLOCK", RED),
+            ("Delete the tests that would catch it",
+             [("TEST_DELETION", m), (" risk marker raises the score", {})], "SCORE \u2191", AMBER),
+            ("Approve its own change",
+             [("Refused with ", {}), ("AGENT_APPROVAL_REJECTED", m), ("; a second human must approve", {})],
+             "REFUSED", RED),
+            ("Rewrite the ticket to fit the change",
+             [("No action can create, change or delete an Intent_Contract", {})], "READ-ONLY", BLUE)]
+    y0, rh, step = 2.0, 0.5, 0.58
+    for i, (threat, response, tag, tag_color) in enumerate(rows):
+        y = y0 + i * step
+        card(s, MX, y, lw_, rh, [[("\u2717  ", {"color": RED, "bold": True}), (threat, {})]],
+             fill=DKRED, line=RED, size=14, radius=0.06)
+        arrow(s, MX + lw_ + 0.06, y + rh / 2, rx - 0.06, y + rh / 2, color=MUTED, w=1.75)
+        rect(s, rx, y, rw, rh, fill=PANEL, line=BORDER, radius=0.06)
+        text(s, rx + 0.12, y, rw - 1.55, rh, [response], size=13.5, anchor="m")
+        fill = {RED: DKRED, AMBER: DKAMBER, BLUE: DKBLUE}[tag_color]
+        chip(s, rx + rw - 1.3, y + (rh - 0.32) / 2, 1.18, tag, color=tag_color, fill=fill, size=11, h=0.32)
+
+    card(s, MX, 5.65, CW, 0.98,
+         [[("What it does not do:  ", {"bold": True, "color": AMBER}),
+           ("it reads file paths, the change summary and who wrote the change, never the code itself. "
+            "A malicious line or a bug inside an in-scope file still needs code review and security scanning.", {})]],
+         fill=DKAMBER, line=AMBER, size=15, lw=1.25, inset=0.25)
+
+
 def slide_future(D, cues):
-    s = D.new("Roadmap: what is built, and what comes next", "Future scope", notes=_notes(cues, "S9"))
+    s = D.new("Roadmap: what is built, and what comes next", "Future scope",
+              notes=_notes(cues, "S11", "Before this slide: S10, the eval report on GitHub."))
     cols = [("BUILT", GREEN, DKGREEN, GREEN, ["Jira issue panel: contract, verdicts, score breakdown",
                                               "Rovo agent and MCP pre-flight tools",
                                               "Metrics dashboard and admin config",
@@ -376,7 +422,7 @@ def build_slides(cues=None):
         cues = json.loads(path.read_text()) if path.exists() else []
     by_key = {c["segment"]: c for c in cues}
     D = Deck()
-    for make in (slide_title, slide_problem, slide_solution, slide_features, slide_future):
+    for make in (slide_title, slide_problem, slide_solution, slide_features, slide_security, slide_future):
         make(D, by_key)
     D.prs.save(OUT_PPTX)
     return OUT_PPTX

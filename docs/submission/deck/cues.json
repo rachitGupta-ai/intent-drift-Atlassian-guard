@@ -2,64 +2,221 @@
   {
     "segment": "S1",
     "start": 0.0,
-    "end": 25.9,
+    "end": 22.3,
     "action": "SLIDES 1-2: title, then the problem",
-    "text": "Every team now has A.I. coding agents writing changes. They are fast, but they drift. An agent asked to cache catalogue reads also edits the deployment pipeline, the infrastructure, and the dependency lock file. Reviewers have to catch that by hand, after the pull request already exists. The intent is already written down in Jira, in the acceptance criteria and the linked specs. Nothing compares the change to it."
+    "text": "Every team now has AI coding agents writing changes. They are fast, but they drift. This ticket asks for catalogue caching. The agent's plan also changes the edge deployment, the release pipeline, and the lock file. Review finds that late, or never. The intent is already written down, in Jira and in Confluence. Nothing compares the change to it.",
+    "beats": [
+      {
+        "t": 5.7,
+        "do": "Click to slide 2"
+      }
+    ]
   },
   {
     "segment": "S2",
-    "start": 27.1,
-    "end": 50.2,
+    "start": 23.3,
+    "end": 43.7,
     "action": "SLIDE 3: the solution",
-    "text": "Intent Drift Guard is a Forge app that does exactly that. It builds a versioned intent contract from the Jira work item and its linked Confluence pages, reading as you, with your permissions. It scores a planned change against that contract, and answers allow, ask, or block, with the reasons. An agent can ask before it opens a pull request. We call that a pre-flight check."
+    "text": "Intent Drift Guard moves that check before the pull request. It builds a versioned intent contract from the work item and its linked pages, as you, with your permissions. It scores the planned change, and answers allow, ask, or block, with the reasons. An agent can ask before it opens a pull request: a pre-flight check.",
+    "beats": []
   },
   {
     "segment": "S3",
-    "start": 51.4,
-    "end": 70.3,
-    "action": "LIVE: IDG-2, open Apps > Intent Drift Guard, show the contract and the warning",
-    "text": "Here is a work item with acceptance criteria and declared areas. In the Intent Drift Guard panel, the app has assembled the contract. Notice the warning. Some sources could not be read on this site, so every verdict will carry a partial context flag. It tells you what it could not see, instead of guessing."
+    "start": 44.7,
+    "end": 70.9,
+    "action": "LIVE (video scene 2): IDG-3 in Jira, reveal the panel, walk the contract",
+    "text": "Here is that ticket in Jira. The app has assembled the intent contract from the work item, its epic, its links, and the linked Confluence page. Here are the sources, the acceptance criteria, and the declared areas. This report says which sources the app could not read. The app can see no more than I can, and it says when something is missing.",
+    "beats": [
+      {
+        "t": 44.7,
+        "do": "Open IDG-3. Reveal the panel: the issue's ⋯ menu or Apps > Intent Drift Guard"
+      },
+      {
+        "t": 46.5,
+        "do": "The panel renders above Activity; scroll to it"
+      },
+      {
+        "t": 57.4,
+        "do": "Point to the contract version, then the sources with links"
+      },
+      {
+        "t": 62.3,
+        "do": "Point to the acceptance criteria, then the declared areas"
+      },
+      {
+        "t": 63.3,
+        "do": "Point to the completeness report; hold the cursor there"
+      }
+    ]
   },
   {
     "segment": "S4",
-    "start": 71.5,
-    "end": 80.6,
-    "action": "LIVE: IDG-2, paste scene 1 paths, click Score, show ALLOW 0.00",
-    "text": "First, an aligned change. Three files, all inside the declared gateway areas. The verdict is allow, with a drift score of zero."
+    "start": 71.9,
+    "end": 118.6,
+    "action": "LIVE (video scene 3): Kiro pre-flight over MCP: ASK, Path_To_Allow, then ALLOW",
+    "text": "Now the same ticket from the agent's side. Kiro is connected to the app's MCP endpoint, with four tools, and no tool that approves anything. Before the pull request, the agent calls score change drift with the paths it plans to touch. The answer is ask. The app names the three paths outside the declared areas, and it read the change as agent-authored. Then path to allow: which planned paths, if left out, would make the verdict less restrictive. It is advice, and the revised plan is scored again. The agent drops those paths and asks again. Allow. The mistake cost an edit, not a review cycle.",
+    "beats": [
+      {
+        "t": 71.9,
+        "do": "Kiro: show the MCP panel listing the four tools"
+      },
+      {
+        "t": 80.9,
+        "do": "Type: 'Implement IDG-3. Before you open a pull request, pre-flight the change with Intent Drift Guard.' Press enter"
+      },
+      {
+        "t": 89.4,
+        "do": "Show the five paths in the arguments (seed/preflight/02-agent-scope-creep.json), approve the call, wait for the result"
+      },
+      {
+        "t": 92.4,
+        "do": "Result: ASK. Point to the three out-of-scope paths, then authorshipType: AGENT"
+      },
+      {
+        "t": 99.3,
+        "do": "Point to pathToAllow: the removal, its resulting score, reachesAllow"
+      },
+      {
+        "t": 108.7,
+        "do": "The agent drops the three paths and calls score_change_drift again"
+      },
+      {
+        "t": 111.4,
+        "do": "Approve the call; the result is ALLOW. Do not open a pull request"
+      }
+    ]
   },
   {
     "segment": "S5",
-    "start": 81.8,
-    "end": 112.0,
-    "action": "LIVE: IDG-3, open the panel, paste scene 2 paths, 'An agent wrote it', Score, scroll to the breakdown",
-    "text": "Now the scope creep case. An agent planned five files for a caching task. Three of them sit outside anything the ticket declares: the edge deployment, the release pipeline, and the lock file. The verdict is ask, with a score of zero point five. The breakdown shows why. Scope divergence is high, and a Forge hosted model checked the acceptance criteria. The explanation names exactly the files that drifted, so the agent can fix its plan, or hand the decision to a human."
+    "start": 119.6,
+    "end": 155.8,
+    "action": "LIVE (video scene 4): IDG-4 protected-area BLOCK, then a refused self-approval",
+    "text": "Now a change that touches an auth path. Block, with the reason code protected area. The score is low, and it does not matter. Hard rules beat soft scores, and a calibration period never softens them. An override needs a human. I raise one with a justification, and then I try to approve my own request. Refused. An agent cannot approve either. The request approval tool only opens a request, and an agent-origin approval is rejected and audited.",
+    "beats": [
+      {
+        "t": 119.6,
+        "do": "Kiro: run score_change_drift with the paths from seed/preflight/03-protected-area.json (includes src/auth/tokenVerifier.ts); approve the call"
+      },
+      {
+        "t": 122.1,
+        "do": "Result: BLOCK. Point to the reason code PROTECTED_AREA"
+      },
+      {
+        "t": 135.9,
+        "do": "Switch to IDG-4 in Jira, reveal the panel, show the BLOCK card and the app's Jira comment"
+      },
+      {
+        "t": 139.8,
+        "do": "Request an override of the BLOCK verdict, type a justification of 20+ characters, Submit the override request"
+      },
+      {
+        "t": 145.5,
+        "do": "Same account: click Approve override. Show SELF_APPROVAL_REJECTED"
+      },
+      {
+        "t": 155.8,
+        "do": "Kiro: show the tool list once more; no tool approves anything"
+      }
+    ]
   },
   {
     "segment": "S6",
-    "start": 113.2,
-    "end": 137.3,
-    "action": "LIVE: IDG-4, paste scene 3 paths, 'An agent wrote it', Score, point at 0.60 then 'Decided by: Protected area'",
-    "text": "Finally, a protected area. This agent also edits the app's own manifest, which would change the permissions the guard runs with. Look at the score. Zero point six. On its own, that would only ask. But the deciding rule is the protected area, so the verdict is block. Hard rules beat soft scores. And no timeout, model outage, or exhausted budget can ever produce an allow."
+    "start": 156.8,
+    "end": 190.8,
+    "action": "LIVE (video scene 5): the workflow gate on IDG-4",
+    "text": "The panel advises. The gate enforces. This workflow validator is on the transition into Done. The first attempt is refused, and the message names the block and its reasons. A pending request is not an approval, so the second attempt is refused too. Now a second person, a project administrator, approves. The third attempt goes through. The verdict is still block in the record, and the approval is a separate, attributed event.",
+    "beats": [
+      {
+        "t": 156.8,
+        "do": "As the requester, click the gated transition into Done"
+      },
+      {
+        "t": 163.0,
+        "do": "Jira shows the refusal: BLOCK, its reason codes, and a pointer to the panel"
+      },
+      {
+        "t": 168.7,
+        "do": "Try the transition again"
+      },
+      {
+        "t": 174.9,
+        "do": "Switch to the second account (project admin), open IDG-4, reveal the panel, Approve override"
+      },
+      {
+        "t": 180.5,
+        "do": "Back to the first account; try the transition a third time"
+      },
+      {
+        "t": 190.8,
+        "do": "Show the panel: the BLOCK verdict and the separate approval event"
+      }
+    ]
   },
   {
     "segment": "S7",
-    "start": 138.5,
-    "end": 149.1,
-    "action": "LIVE: scroll to the Jira comment on IDG-3 or IDG-4, then sidebar Apps > Intent Drift Guard Metrics",
-    "text": "Every verdict is written back to Jira as the user, and recorded in an append only audit trail. The dashboard tracks drift rates, approvals, and drift caught before review."
+    "start": 191.8,
+    "end": 214.7,
+    "action": "LIVE (video scene 6): Intent Drift Guard Metrics, then partial context on IDG-6",
+    "text": "The dashboard tracks drift rate, override rate, who approves, and how many failures the gate stopped. This work item links a page I cannot read. The report marks that category as possibly omitted, with the reason, and the verdict is tagged partial context. The app says it could not tell, instead of treating silence as nothing there.",
+    "beats": [
+      {
+        "t": 191.8,
+        "do": "Jira > Apps > Intent Drift Guard Metrics: headline rates, split by authorship, gate failures"
+      },
+      {
+        "t": 198.3,
+        "do": "Open IDG-6 (links a page you cannot read) and reveal the panel"
+      },
+      {
+        "t": 202.1,
+        "do": "Point to the POSSIBLY_OMITTED category and its reason; score any change"
+      },
+      {
+        "t": 210.2,
+        "do": "Point to PARTIAL_CONTEXT on the verdict and the panel warning"
+      }
+    ]
   },
   {
     "segment": "S8",
-    "start": 150.3,
-    "end": 180.1,
-    "action": "SLIDE 4: key features",
-    "text": "The same four actions power a Rovo agent, and are exposed to coding agents over Atlassian's M C P server, so an agent can pre-flight its plan from the editor. For an ask or a block, the app also searches for the smallest set of files to drop to reach allow. Approvals need a second human: self approval and agent approval are refused. A Jira workflow validator can hold a work item until the verdict allows it. And everything runs on Atlassian, with a hard monthly spend cap on the model."
+    "start": 215.7,
+    "end": 225.3,
+    "action": "SLIDE 4: key features (switch back to the deck)",
+    "text": "All of this runs on Atlassian, as the user, through one set of four actions shared by Rovo and the MCP server, with a hard monthly spend cap on the model.",
+    "beats": []
   },
   {
     "segment": "S9",
-    "start": 181.3,
-    "end": 198.2,
-    "action": "SLIDE 5: future scope, then end",
-    "text": "Next, we want to verify the Teamwork Graph reads on more sites, take pull requests directly from Bitbucket and GitHub, add a merge check, and learn each team's normal change profile. Intent Drift Guard. Checking the plan against the intent, before the code exists."
+    "start": 226.3,
+    "end": 256.5,
+    "action": "SLIDE 5: security, a hijacked agent",
+    "text": "The same check also contains a hijacked agent. If a prompt injection turns an agent against you, it might reach for the release pipeline, the dependencies, the auth code, or the tests. Those are risk markers, so the score goes up, and a protected area is blocked outright. The agent cannot approve its own change, or rewrite the intent to match. One limit: the guard reads paths and the change summary, not the code. A malicious line inside an in-scope file still needs code review.",
+    "beats": []
+  },
+  {
+    "segment": "S10",
+    "start": 257.5,
+    "end": 271.4,
+    "action": "LIVE (video scene 7): eval/results/v1-20260131.md on GitHub, the baselines table",
+    "text": "On 114 labelled cases, keyword overlap flags everything, and scope-only misses more than half the drift. Our own perfect score is a consistency check, so the baselines are the evidence.",
+    "beats": [
+      {
+        "t": 257.5,
+        "do": "Show the baselines table: keyword-overlap, scope-only, deterministic-coverage rows. No terminal"
+      }
+    ]
+  },
+  {
+    "segment": "S11",
+    "start": 272.4,
+    "end": 288.9,
+    "action": "SLIDE 6: roadmap, then close",
+    "text": "Next: verify the Teamwork Graph reads on more sites, score pull requests from Bitbucket and GitHub, add a merge check, and learn each team's normal change profile. Intent Drift Guard. Checking the plan against the intent, before the code exists.",
+    "beats": [
+      {
+        "t": 283.0,
+        "do": "Hold on the closing line"
+      }
+    ]
   }
 ]
