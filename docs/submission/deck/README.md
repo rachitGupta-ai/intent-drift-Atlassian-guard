@@ -2,15 +2,16 @@
 
 A narrated recording of the demo: six slides plus the live scenes from
 [`../video-script.md`](../video-script.md), with a synthetic voice-over that plays while you screen-record.
-Total length 4:49 (Codegeist asks for less than five minutes).
+Total length 4:54 (Codegeist asks for less than five minutes). The voice is Kokoro `bm_george`, a
+neural text-to-speech model that runs locally.
 
 | File | What it is |
 |---|---|
 | `intent-drift-guard-slides.pptx` | The 6-slide deck. Speaker notes carry each slide's narration and timing |
-| `narration.m4a` | The voice-over (macOS `say`), timed to the cue sheet |
+| `narration.m4a` | The voice-over (Kokoro `bm_george`, speed 1.08), timed to the cue sheet |
 | `CUE-SHEET.md`, `cues.json` | Segment timings, a shot list of every on-screen action, and the narration text |
 | `play_narration.py` | Plays the narration and prompts each on-screen action two seconds early |
-| `add_narration.py` | Puts the clean narration onto a screen recording, aligned automatically |
+| `add_narration.py` | Puts the clean narration onto a screen recording, aligned automatically, and trims the dead air |
 | `build_demo.py` | The narration script. Regenerates the audio, the cue sheet, and the deck |
 | `build_slides.py` | Generates the deck (python-pptx) |
 
@@ -24,7 +25,10 @@ Total length 4:49 (Codegeist asks for less than five minutes).
    screen, and press Enter. Follow the `DO:` prompts. `--from S4` rehearses from a segment.
 4. Stop the recording when the player says the narration has finished.
 5. `python3 add_narration.py ~/Desktop/<recording>.mov` writes `<recording>-narrated.mp4` with the clean
-   narration in place of the mic track. Without a mic track, pass `--offset <seconds>` instead.
+   narration in place of the mic track. It cuts the video to start 0.5 s before the narration and end
+   1.5 s after it (about 4:56), so the lead-in before you pressed Enter does not count towards the
+   limit; this re-encodes the video. `--no-trim` keeps the whole recording. Without a mic track, pass
+   `--offset <seconds>` instead.
 
 | Segment | Shows |
 |---|---|
@@ -38,10 +42,17 @@ Total length 4:49 (Codegeist asks for less than five minutes).
 ## Rebuilding
 
 ```bash
-pip install python-pptx lxml
-python3 build_slides.py   # slides only
-python3 build_demo.py     # narration, cue sheet and slides (macOS, needs ffmpeg and ffprobe)
+python3 -m venv .venv
+.venv/bin/pip install python-pptx lxml kokoro-onnx soundfile
+.venv/bin/python build_slides.py   # slides only
+.venv/bin/python build_demo.py     # narration, cue sheet and slides (needs ffmpeg and ffprobe)
 ```
 
-`build_demo.py` picks the first installed voice from its preferred list (Ava, Zoe, Allison and other
-Premium or Enhanced voices) and falls back to Daniel. `VOICE=... RATE=...` override both.
+The first `build_demo.py` run downloads the Kokoro model files (about 350 MB) into `models/`, which is
+git-ignored. `VOICE=af_heart` switches to the American female voice (`a*` voices are American English,
+`b*` British), and `SPEED=1.0` is the voice's natural pace. Any change of voice or speed changes the
+length, and the build warns when the narration reaches five minutes. `ENGINE=say` uses macOS `say`
+instead.
+
+Every spoken part in `build_demo.py` is a whole sentence: a clip that ends on a comma sounds final.
+Names the phonemizer gets wrong are respelled for speech only (`Kiro` is spoken as `Keyro`).

@@ -1,32 +1,48 @@
-"""Builds the Intent Drift Guard demo assets: narration audio (macOS `say` + ffmpeg), a cue sheet
-with exact timings and a timed shot list, and the 6-slide deck (build_slides.py).
+"""Builds the Intent Drift Guard demo assets: the narration audio, a cue sheet with exact timings
+and a timed shot list, and the 6-slide deck (build_slides.py).
 
 The narration follows the deck for the slide parts and docs/submission/video-script.md for the live
 scenes. Each segment is a list of parts: a string is spoken; a (seconds, action) tuple marks an
 on-screen action at that moment and holds silence for `seconds` so the action fits.
 
-Run: python3 build_demo.py        (VOICE=... RATE=... override the voice and words per minute)
+Voice: Kokoro (local neural TTS, kokoro-onnx), voice bm_george, by default. The model files are
+downloaded into models/ on first run. ENGINE=say uses macOS `say` instead.
+
+Run: .venv/bin/python build_demo.py     (VOICE=af_heart SPEED=1.05 ENGINE=say RATE=178 override)
 """
 import json
 import os
 import re
 import subprocess
 import tempfile
+import urllib.request
 from pathlib import Path
 
 from build_slides import build_slides
 
 OUT = Path(__file__).resolve().parent
-PREFERRED = ["Ava (Premium)", "Zoe (Premium)", "Allison (Premium)", "Susan (Premium)",
-             "Ava (Enhanced)", "Zoe (Enhanced)", "Samantha (Enhanced)", "Serena (Premium)"]
-_installed = subprocess.run(["say", "-v", "?"], capture_output=True, text=True).stdout
-VOICE = os.environ.get("VOICE") or next((v for v in PREFERRED if v in _installed), "Daniel")
-RATE = os.environ.get("RATE", "178")  # words per minute
+ENGINE = os.environ.get("ENGINE", "kokoro")
 GAP_S = 1.0        # silence between segments, gives time to click
+BREATH_S = 0.3     # silence between two spoken parts that have no pause between them
 LIMIT_S = 300      # Codegeist: the video should be less than five minutes
 
-# Spoken-only spellings, so the synthetic voice says the word the way people do.
-PRONOUNCE = [(r"\bAI\b", "A.I."), (r"\bMCP\b", "M C P"), (r"\bKiro\b", "Keero")]
+if ENGINE == "kokoro":
+    VOICE = os.environ.get("VOICE", "bm_george")      # b* = British English, a* = American English
+    SPEED = float(os.environ.get("SPEED", "1.08"))    # 1.0 is about 156 words a minute for bm_george
+    VOICE_LABEL = f"Kokoro {VOICE}, speed {SPEED}"
+    MODEL_DIR = OUT / "models"
+    MODEL_URL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
+    MODEL_FILES = ("kokoro-v1.0.onnx", "voices-v1.0.bin")
+    # Spoken-only spellings: the phonemizer reads "Kiro" as "Kai-ro".
+    PRONOUNCE = [(r"\bKiro\b", "Keyro")]
+else:
+    PREFERRED = ["Ava (Premium)", "Zoe (Premium)", "Allison (Premium)", "Susan (Premium)",
+                 "Ava (Enhanced)", "Zoe (Enhanced)", "Samantha (Enhanced)", "Serena (Premium)"]
+    _installed = subprocess.run(["say", "-v", "?"], capture_output=True, text=True).stdout
+    VOICE = os.environ.get("VOICE") or next((v for v in PREFERRED if v in _installed), "Daniel")
+    RATE = os.environ.get("RATE", "178")  # words per minute
+    VOICE_LABEL = f"macOS say {VOICE}, {RATE} words a minute"
+    PRONOUNCE = [(r"\bAI\b", "A.I."), (r"\bMCP\b", "M C P"), (r"\bKiro\b", "Keero")]
 
 SEGMENTS = [
     ("S1", "SLIDES 1-2: title, then the problem", [
@@ -83,10 +99,10 @@ SEGMENTS = [
         "Block, with the reason code protected area. The score is low, and it does not matter. "
         "Hard rules beat soft scores, and a calibration period never softens them.",
         (0, "Switch to IDG-4 in Jira, reveal the panel, show the BLOCK card and the app's Jira comment"),
-        "An override needs a human. I raise one with a justification,",
+        "An override needs a human. I raise one, with a justification.",
         (3.0, "Request an override of the BLOCK verdict, type a justification of 20+ characters, "
               "Submit the override request"),
-        "and then I try to approve my own request.",
+        "Then I try to approve my own request.",
         (1.5, "Same account: click Approve override. Show SELF_APPROVAL_REJECTED"),
         "Refused. An agent cannot approve either. The request approval tool only opens a request, "
         "and an agent-origin approval is rejected and audited.",
@@ -159,6 +175,32 @@ def spoken(text: str) -> str:
     return text
 
 
+_kokoro = None
+
+
+def synthesize(text: str, wav: Path, tmp: Path) -> None:
+    """Speak `text` into a 44.1 kHz mono wav."""
+    raw = tmp / (wav.stem + "-raw" + (".wav" if ENGINE == "kokoro" else ".aiff"))
+    if ENGINE == "kokoro":
+        global _kokoro
+        if _kokoro is None:
+            import soundfile  # noqa: F401  (fail early with a clear import error)
+            from kokoro_onnx import Kokoro
+            MODEL_DIR.mkdir(exist_ok=True)
+            for name in MODEL_FILES:
+                if not (MODEL_DIR / name).exists():
+                    print(f"Downloading {name} ...")
+                    urllib.request.urlretrieve(MODEL_URL + name, MODEL_DIR / name)
+            _kokoro = Kokoro(str(MODEL_DIR / MODEL_FILES[0]), str(MODEL_DIR / MODEL_FILES[1]))
+        import soundfile
+        samples, rate = _kokoro.create(spoken(text), voice=VOICE, speed=SPEED,
+                                       lang="en-gb" if VOICE.startswith("b") else "en-us")
+        soundfile.write(str(raw), samples, rate)
+    else:
+        subprocess.run(["say", "-v", VOICE, "-r", RATE, "-o", str(raw), spoken(text)], check=True)
+    run("ffmpeg", "-y", "-i", str(raw), "-ar", "44100", "-ac", "1", str(wav))
+
+
 def build_audio() -> list:
     cues, clips, t = [], [], 0.0
     with tempfile.TemporaryDirectory() as tmp_dir:
@@ -175,21 +217,25 @@ def build_audio() -> list:
             return silences[ms]
 
         for key, action, parts in SEGMENTS:
-            start, beats, words = t, [], []
+            start, beats, words, after_speech = t, [], [], False
             for i, part in enumerate(parts):
                 if isinstance(part, tuple):
                     pause, cue = part
-                    beats.append({"t": round(t, 1), "do": cue})
                     if pause > 0:
                         clips.append(silence(pause))
                         t += pause
+                        after_speech = False
+                    beats.append({"t": round(t - pause, 1), "do": cue})
                     continue
-                aiff, wav = tmp / f"{key}-{i}.aiff", tmp / f"{key}-{i}.wav"
-                subprocess.run(["say", "-v", VOICE, "-r", RATE, "-o", str(aiff), spoken(part)], check=True)
-                run("ffmpeg", "-y", "-i", str(aiff), "-ar", "44100", "-ac", "1", str(wav))
+                if after_speech:
+                    clips.append(silence(BREATH_S))
+                    t += BREATH_S
+                wav = tmp / f"{key}-{i}.wav"
+                synthesize(part, wav, tmp)
                 clips.append(wav)
                 t += duration(wav)
                 words.append(part)
+                after_speech = True
             cues.append({"segment": key, "start": round(start, 1), "end": round(t, 1), "action": action,
                          "text": " ".join(words), "beats": beats})
             clips.append(silence(GAP_S))
@@ -206,7 +252,7 @@ def write_cue_sheet(cues: list) -> None:
         return f"{int(s // 60)}:{int(s % 60):02d}"
     total = duration(OUT / "narration.m4a")
     lines = ["# Intent Drift Guard demo: cue sheet", "",
-             f"Narration: narration.m4a (voice {VOICE}, {RATE} words a minute, total {mmss(total)}; "
+             f"Narration: narration.m4a ({VOICE_LABEL}, total {mmss(total)}; "
              f"Codegeist asks for less than {LIMIT_S // 60} minutes).", "",
              "Slides come from intent-drift-guard-slides.pptx. The live scenes follow "
              "docs/submission/video-script.md: run its **Before you record** checklist first "

@@ -2,3 +2,5 @@
 *.wav
 *.aiff
 concat.txt
+# Kokoro model files, downloaded by build_demo.py on first run (about 350 MB)
+models/
