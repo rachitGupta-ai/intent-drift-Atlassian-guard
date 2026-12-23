@@ -1,5 +1,7 @@
 # Intermediate audio written by build_demo.py; narration.m4a is the committed result
 *.wav
+# ...except the kept voice samples
+!voice-samples/*.wav
 *.aiff
 concat.txt
 # Kokoro model files, downloaded by build_demo.py on first run (about 350 MB)

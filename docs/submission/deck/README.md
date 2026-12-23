@@ -14,6 +14,7 @@ neural text-to-speech model that runs locally.
 | `add_narration.py` | Puts the clean narration onto a screen recording, aligned automatically, and trims the dead air |
 | `build_demo.py` | The narration script. Regenerates the audio, the cue sheet, and the deck |
 | `build_slides.py` | Generates the deck (python-pptx) |
+| `voice-samples/` | The same 40-second opening in four Kokoro voices; `bm_george` and `af_heart` are kept for reuse ([notes](./voice-samples/README.md)) |
 
 ## Recording
 
